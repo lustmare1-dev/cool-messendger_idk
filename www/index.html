@@ -12,11 +12,9 @@
       --bg-elevated: #1a1528;
       --bg-input: #141020;
       --border: #2c2246;
-      --border-glow: #7c3aed;
       --purple-main: #8b5cf6;
       --purple-dark: #5b21b6;
       --purple-neon: #c084fc;
-      --purple-soft: rgba(139, 92, 246, 0.16);
       --text-main: #f4f1ff;
       --text-muted: #8b80a8;
       --danger: #f43f5e;
@@ -44,11 +42,10 @@
         radial-gradient(circle at 85% 90%, rgba(168, 85, 247, 0.12), transparent 45%);
     }
 
-    /* SVG Star utility */
-    .star12 {
+    .svg-ico {
       display: inline-block;
       vertical-align: middle;
-      fill: currentColor;
+      flex-shrink: 0;
     }
     .star-spin {
       animation: spinSlow 18s linear infinite;
@@ -62,7 +59,7 @@
       50% { filter: drop-shadow(0 0 18px rgba(192, 132, 252, 0.9)); }
     }
 
-    /* ===== LOGIN SCREEN (NO HINTS, CLEAN PLATE) ===== */
+    /* ===== SCREEN 1: LOGIN (CLEAN PLATE, NO HINTS) ===== */
     #login-screen {
       flex: 1;
       display: flex;
@@ -71,13 +68,13 @@
       justify-content: center;
       padding: 28px;
       gap: 28px;
-      position: relative;
     }
 
     .login-emblem {
       width: 96px;
       height: 96px;
       color: var(--purple-main);
+      fill: currentColor;
       animation: pulseGlow 3.2s ease-in-out infinite;
     }
 
@@ -137,12 +134,23 @@
       text-align: center;
     }
 
-    /* ===== MAIN CHAT SCREEN ===== */
-    #chat-screen {
+    /* ===== APP CONTAINER (CHATS LIST + SINGLE CHAT VIEW) ===== */
+    #app-screen {
       display: none;
       flex-direction: column;
       height: 100dvh;
       width: 100%;
+      position: relative;
+    }
+
+    .view-panel {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+    }
+    .view-panel.active {
+      display: flex;
     }
 
     header {
@@ -169,18 +177,18 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
-      padding: 4px 8px 4px 4px;
+      padding: 4px 10px 4px 4px;
       border-radius: 14px;
       background: rgba(139, 92, 246, 0.08);
-      border: 1px solid rgba(139, 92, 246, 0.2);
+      border: 1px solid rgba(139, 92, 246, 0.22);
       min-width: 0;
     }
     .my-profile-chip:active { background: rgba(139, 92, 246, 0.18); }
 
     .mini-avatar-wrap {
       position: relative;
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       flex-shrink: 0;
     }
 
@@ -194,6 +202,7 @@
       align-items: center;
       justify-content: center;
       font-weight: 700;
+      font-size: 13px;
       color: var(--purple-neon);
       overflow: hidden;
     }
@@ -201,6 +210,22 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+    }
+
+    .online-dot {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #524a6b;
+      border: 2px solid var(--bg-surface);
+      z-index: 3;
+    }
+    .online-dot.on {
+      background: var(--online);
+      box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
     }
 
     .my-info-col {
@@ -223,13 +248,6 @@
       color: var(--text-muted);
     }
 
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
     .status-pill {
       display: flex;
       align-items: center;
@@ -238,8 +256,9 @@
       color: var(--text-muted);
       background: var(--bg-elevated);
       border: 1px solid var(--border);
-      padding: 5px 9px;
+      padding: 6px 10px;
       border-radius: 999px;
+      flex-shrink: 0;
     }
     .status-pill.online {
       color: var(--online);
@@ -255,7 +274,7 @@
       background: var(--bg-input);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 9px 13px;
+      padding: 10px 13px;
       border-radius: 13px;
       font-size: 14px;
       outline: none;
@@ -273,10 +292,156 @@
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       white-space: nowrap;
     }
     .connect-row button:active { opacity: 0.85; }
+
+    /* ===== CHATS LIST ===== */
+    #chats-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .empty-chats {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 32px;
+    }
+    .empty-chats p {
+      font-size: 14px;
+      line-height: 1.45;
+      max-width: 260px;
+    }
+
+    .chat-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .chat-card:active {
+      background: var(--bg-elevated);
+      border-color: var(--purple-main);
+    }
+
+    .chat-card-avatar {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+    }
+
+    .chat-card-mid {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .chat-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .chat-card-name {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-card-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .chat-card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .chat-card-preview {
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .unread-badge {
+      background: linear-gradient(135deg, #7c3aed, #c026d3);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.55);
+    }
+
+    /* ===== ACTIVE CHAT HEADER ===== */
+    .chat-header-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-action-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--purple-neon);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .icon-action-btn:active { background: #261e3b; }
+
+    .peer-header-info {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .peer-status-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .peer-status-sub.on {
+      color: var(--online);
+    }
 
     /* ===== MESSAGES ===== */
     #messages {
@@ -292,7 +457,7 @@
     .msg-row {
       display: flex;
       gap: 8px;
-      max-width: 86%;
+      max-width: 84%;
       align-items: flex-end;
     }
     .msg-row.me {
@@ -301,13 +466,6 @@
     }
     .msg-row.peer {
       align-self: flex-start;
-    }
-
-    .msg-avatar {
-      width: 32px;
-      height: 32px;
-      flex-shrink: 0;
-      cursor: pointer;
     }
 
     .msg-bubble {
@@ -333,16 +491,6 @@
       border: none !important;
       box-shadow: none !important;
       padding: 2px;
-    }
-
-    .msg-author {
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
     }
 
     .msg-photo {
@@ -373,7 +521,7 @@
       align-self: center;
       font-size: 12px;
       color: var(--text-muted);
-      background: rgba(26, 21, 40, 0.75);
+      background: rgba(26, 21, 40, 0.78);
       border: 1px solid rgba(139, 92, 246, 0.18);
       padding: 4px 12px;
       border-radius: 999px;
@@ -403,7 +551,6 @@
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      font-size: 18px;
     }
     .tool-btn:active { background: #261e3b; }
 
@@ -470,6 +617,9 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
     }
     .sticker-grid {
       display: grid;
@@ -495,19 +645,44 @@
     }
     .sticker-del {
       position: absolute;
-      top: -5px;
-      right: -5px;
-      width: 20px;
-      height: 20px;
+      top: -6px;
+      right: -6px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       background: var(--danger);
       color: #fff;
       border: none;
-      font-size: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
+    }
+
+    /* ===== TOAST NOTIFICATION ===== */
+    #toast {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-120px);
+      background: rgba(26, 21, 40, 0.96);
+      border: 1px solid var(--purple-main);
+      color: var(--text-main);
+      padding: 10px 16px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 300;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.7), 0 0 18px rgba(139, 92, 246, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.25s ease;
+      max-width: 90vw;
+      cursor: pointer;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
     }
 
     /* ===== MODALS ===== */
@@ -560,10 +735,12 @@
       background: var(--bg-elevated);
       border: 1px solid var(--border);
       color: var(--text-muted);
-      width: 32px;
-      height: 32px;
+      width: 34px;
+      height: 34px;
       border-radius: 10px;
-      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
     }
 
@@ -691,6 +868,9 @@
       border-radius: 10px;
       font-size: 12px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
     .chip.active {
       background: rgba(139, 92, 246, 0.25);
@@ -712,7 +892,22 @@
     }
     .primary-btn:active { opacity: 0.85; }
 
-    /* Sticker Studio Preview */
+    .danger-btn {
+      width: 100%;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+      padding: 10px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
     .sticker-preview-box {
       width: 190px;
       height: 190px;
@@ -730,7 +925,6 @@
       height: 180px;
     }
 
-    /* Fullscreen image viewer */
     #img-viewer {
       display: none;
       position: fixed;
@@ -751,82 +945,164 @@
 </head>
 <body>
 
-  <!-- Hidden SVG symbol for the rounded 12-pointed star -->
+  <!-- ===== SVG ICON SPRITE (ZERO EMOJIS ANYWHERE) ===== -->
   <svg width="0" height="0" style="position:absolute">
     <defs>
-      <symbol id="star12-icon" viewBox="0 0 100 100">
-        <path d="M 45.99 11.53 Q 50.00 3.00 54.01 11.53 Q 58.02 20.06 65.76 14.68 Q 73.50 9.30 72.71 18.69 Q 71.92 28.08 81.31 27.29 Q 90.70 26.50 85.32 34.24 Q 79.94 41.98 88.47 45.99 Q 97.00 50.00 88.47 54.01 Q 79.94 58.02 85.32 65.76 Q 90.70 73.50 81.31 72.71 Q 71.92 71.92 72.71 81.31 Q 73.50 90.70 65.76 85.32 Q 58.02 79.94 54.01 88.47 Q 50.00 97.00 45.99 88.47 Q 41.98 79.94 34.24 85.32 Q 26.50 90.70 27.29 81.31 Q 28.08 71.92 18.69 72.71 Q 9.30 73.50 14.68 65.76 Q 20.06 58.02 11.53 54.01 Q 3.00 50.00 11.53 45.99 Q 20.06 41.98 14.68 34.24 Q 9.30 26.50 18.69 27.29 Q 28.08 28.08 27.29 18.69 Q 26.50 9.30 34.24 14.68 Q 41.98 20.06 45.99 11.53 Z" />
+      <symbol id="ico-star12" viewBox="0 0 100 100">
+        <path d="M 45.99 11.53 Q 50.00 3.00 54.01 11.53 Q 58.02 20.06 65.76 14.68 Q 73.50 9.30 72.71 18.69 Q 71.92 28.08 81.31 27.29 Q 90.70 26.50 85.32 34.24 Q 79.94 41.98 88.47 45.99 Q 97.00 50.00 88.47 54.01 Q 79.94 58.02 85.32 65.76 Q 90.70 73.50 81.31 72.71 Q 71.92 71.92 72.71 81.31 Q 73.50 90.70 65.76 85.32 Q 58.02 79.94 54.01 88.47 Q 50.00 97.00 45.99 88.47 Q 41.98 79.94 34.24 85.32 Q 26.50 90.70 27.29 81.31 Q 28.08 71.92 18.69 72.71 Q 9.30 73.50 14.68 65.76 Q 20.06 58.02 11.53 54.01 Q 3.00 50.00 11.53 45.99 Q 20.06 41.98 14.68 34.24 Q 9.30 26.50 18.69 27.29 Q 28.08 28.08 27.29 18.69 Q 26.50 9.30 34.24 14.68 Q 41.98 20.06 45.99 11.53 Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="ico-camera" viewBox="0 0 24 24">
+        <path d="M4 7h3l1.6-2.2A1.5 1.5 0 0 1 9.8 4h4.4a1.5 1.5 0 0 1 1.2.8L17 7h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        <circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      </symbol>
+      <symbol id="ico-sticker" viewBox="0 0 24 24">
+        <path d="M6 3h12a3 3 0 0 1 3 3v8.5a2 2 0 0 1-.59 1.41l-4.5 4.5A2 2 0 0 1 14.5 21H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        <path d="M14 21v-5a2 2 0 0 1 2-2h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+        <circle cx="9.5" cy="10" r="1.2" fill="currentColor"/>
+        <circle cx="14.5" cy="10" r="1.2" fill="currentColor"/>
+      </symbol>
+      <symbol id="ico-back" viewBox="0 0 24 24">
+        <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ico-close" viewBox="0 0 24 24">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="ico-plus" viewBox="0 0 24 24">
+        <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="ico-refresh" viewBox="0 0 24 24">
+        <path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ico-copy" viewBox="0 0 24 24">
+        <rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.9"/>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      </symbol>
+      <symbol id="ico-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ico-crown" viewBox="0 0 24 24">
+        <path d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4L3 18Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="ico-bolt" viewBox="0 0 24 24">
+        <path d="M13 2L4 14h7l-1 8 10-13h-7l0-7Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="ico-skull" viewBox="0 0 24 24">
+        <path d="M12 3a8 8 0 0 0-8 8c0 2.8 1.4 5.2 3.5 6.6V20a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-2.4C18.6 16.2 20 13.8 20 11a8 8 0 0 0-8-8Zm-3 9.5a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2Zm6 0a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2Zm-3 3.5-1.2-1.5h2.4L12 16Z" fill="currentColor"/>
+      </symbol>
+      <symbol id="ico-send" viewBox="0 0 24 24">
+        <path d="M21 3L3 10.5l7.2 3.3L13.5 21 21 3Z" fill="currentColor"/>
       </symbol>
     </defs>
   </svg>
 
+  <!-- Toast notification -->
+  <div id="toast">
+    <svg class="svg-ico" width="16" height="16" style="color:#c084fc"><use href="#ico-star12"/></svg>
+    <span id="toast-text"></span>
+  </div>
+
   <!-- ===== SCREEN 1: CLEAN LOGIN PLATE (NO HINTS) ===== -->
   <div id="login-screen">
-    <svg class="login-emblem star-spin"><use href="#star12-icon"/></svg>
+    <svg class="login-emblem star-spin"><use href="#ico-star12"/></svg>
     <div class="login-plate">
       <input type="text" id="my-id-input" autocomplete="off" spellcheck="false" aria-label="username">
       <button id="start-btn" aria-label="go">
-        <svg class="star12" width="24" height="24"><use href="#star12-icon"/></svg>
+        <svg class="svg-ico" width="24" height="24"><use href="#ico-star12"/></svg>
       </button>
     </div>
     <div id="login-error"></div>
   </div>
 
-  <!-- ===== SCREEN 2: CHAT ===== -->
-  <div id="chat-screen">
-    <header>
-      <div class="header-top">
-        <div class="my-profile-chip" id="open-my-profile">
-          <div class="mini-avatar-wrap frame-none" id="header-avatar-wrap">
-            <div class="avatar-img" id="header-avatar"></div>
+  <!-- ===== SCREEN 2: MAIN APP (CHATS LIST + PER-FRIEND CHAT) ===== -->
+  <div id="app-screen">
+
+    <!-- VIEW A: FRIENDS / CHATS LIST -->
+    <div id="list-view" class="view-panel active">
+      <header>
+        <div class="header-top">
+          <div class="my-profile-chip" id="open-my-profile">
+            <div class="mini-avatar-wrap frame-none" id="header-avatar-wrap">
+              <div class="avatar-img" id="header-avatar"></div>
+            </div>
+            <div class="my-info-col">
+              <div class="my-name-row" id="header-name-row"></div>
+              <div class="my-id-sub" id="header-id-sub"></div>
+            </div>
           </div>
-          <div class="my-info-col">
-            <div class="my-name-row" id="header-name-row"></div>
-            <div class="my-id-sub" id="header-id-sub"></div>
-          </div>
-        </div>
-        <div class="header-right">
           <div class="status-pill" id="status-pill">
-            <svg class="star12" width="12" height="12"><use href="#star12-icon"/></svg>
+            <svg class="svg-ico" width="12" height="12"><use href="#ico-star12"/></svg>
             <span id="status-text">0 в сети</span>
           </div>
         </div>
-      </div>
 
-      <div class="connect-row">
-        <input type="text" id="friend-id-input" placeholder="ID друга..." autocomplete="off">
-        <button id="connect-btn">
-          <svg class="star12" width="14" height="14"><use href="#star12-icon"/></svg>
-          <span>Коннект</span>
-        </button>
-      </div>
-    </header>
-
-    <div id="messages"></div>
-
-    <!-- Sticker Drawer -->
-    <div id="sticker-drawer">
-      <div class="drawer-header">
-        <div class="drawer-title">
-          <svg class="star12" width="15" height="15"><use href="#star12-icon"/></svg>
-          <span>Мои стикеры</span>
+        <div class="connect-row">
+          <input type="text" id="friend-id-input" placeholder="ID друга..." autocomplete="off">
+          <button id="connect-btn">
+            <svg class="svg-ico" width="14" height="14"><use href="#ico-plus"/></svg>
+            <span>Чат</span>
+          </button>
         </div>
-        <button class="btn-small" id="open-sticker-maker">+ Создать</button>
-      </div>
-      <div class="sticker-grid" id="sticker-grid"></div>
+      </header>
+
+      <div id="chats-list"></div>
     </div>
 
-    <!-- Bottom Input Bar -->
-    <div class="input-bar">
-      <input type="file" id="photo-input" accept="image/*" style="display:none">
-      <button class="tool-btn" id="photo-btn" title="Фото">📷</button>
-      <button class="tool-btn" id="sticker-toggle-btn" title="Стикеры">
-        <svg class="star12" width="20" height="20"><use href="#star12-icon"/></svg>
-      </button>
-      <input type="text" id="msg-input" placeholder="Сообщение..." autocomplete="off">
-      <button id="send-btn" title="Отправить">
-        <svg class="star12" width="22" height="22"><use href="#star12-icon"/></svg>
-      </button>
+    <!-- VIEW B: INDIVIDUAL FRIEND CHAT -->
+    <div id="chat-view" class="view-panel">
+      <header>
+        <div class="chat-header-bar">
+          <button class="icon-action-btn" id="back-to-list-btn" title="Назад">
+            <svg class="svg-ico" width="20" height="20"><use href="#ico-back"/></svg>
+          </button>
+
+          <div class="peer-header-info" id="chat-peer-header">
+            <div class="mini-avatar-wrap frame-none" id="chat-peer-avatar-wrap">
+              <div class="avatar-img" id="chat-peer-avatar"></div>
+              <div class="online-dot" id="chat-peer-dot"></div>
+            </div>
+            <div class="my-info-col">
+              <div class="my-name-row" id="chat-peer-name"></div>
+              <div class="peer-status-sub" id="chat-peer-status">Не в сети</div>
+            </div>
+          </div>
+
+          <button class="icon-action-btn" id="reconnect-peer-btn" title="Переподключить">
+            <svg class="svg-ico" width="18" height="18"><use href="#ico-refresh"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="messages"></div>
+
+      <!-- Sticker Drawer -->
+      <div id="sticker-drawer">
+        <div class="drawer-header">
+          <div class="drawer-title">
+            <svg class="svg-ico" width="15" height="15"><use href="#ico-star12"/></svg>
+            <span>Мои стикеры</span>
+          </div>
+          <button class="btn-small" id="open-sticker-maker">
+            <svg class="svg-ico" width="13" height="13"><use href="#ico-plus"/></svg>
+            <span>Создать</span>
+          </button>
+        </div>
+        <div class="sticker-grid" id="sticker-grid"></div>
+      </div>
+
+      <!-- Bottom Input Bar -->
+      <div class="input-bar">
+        <input type="file" id="photo-input" accept="image/*" style="display:none">
+        <button class="tool-btn" id="photo-btn" title="Фото">
+          <svg class="svg-ico" width="21" height="21"><use href="#ico-camera"/></svg>
+        </button>
+        <button class="tool-btn" id="sticker-toggle-btn" title="Стикеры">
+          <svg class="svg-ico" width="21" height="21"><use href="#ico-sticker"/></svg>
+        </button>
+        <input type="text" id="msg-input" placeholder="Сообщение..." autocomplete="off">
+        <button id="send-btn" title="Отправить">
+          <svg class="svg-ico" width="22" height="22"><use href="#ico-star12"/></svg>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -834,7 +1110,9 @@
   <div class="modal-backdrop" id="profile-modal">
     <div class="modal-card">
       <div class="profile-banner banner-cosmos" id="edit-banner-preview">
-        <button class="close-btn" id="close-profile-modal">×</button>
+        <button class="close-btn" id="close-profile-modal">
+          <svg class="svg-ico" width="18" height="18"><use href="#ico-close"/></svg>
+        </button>
       </div>
 
       <div class="profile-avatar-section">
@@ -843,8 +1121,8 @@
         </div>
         <input type="file" id="avatar-file-input" accept="image/*" style="display:none">
         <div style="padding-bottom:6px; min-width:0;">
-          <div id="edit-name-preview" style="font-size:18px; font-weight:800;"></div>
-          <div id="edit-id-copy" style="font-size:12px; color:var(--purple-neon); cursor:pointer;"></div>
+          <div id="edit-name-preview" style="font-size:18px; font-weight:800; display:flex; align-items:center; gap:5px;"></div>
+          <div id="edit-id-copy" style="font-size:12px; color:var(--purple-neon); cursor:pointer; display:flex; align-items:center; gap:5px; margin-top:2px;"></div>
         </div>
       </div>
 
@@ -873,10 +1151,22 @@
           <label class="field-label">Значок у ника</label>
           <div class="option-chips" id="badge-chips">
             <button class="chip" data-val="none">Нет</button>
-            <button class="chip" data-val="star">✦ Звезда 12</button>
-            <button class="chip" data-val="crown">♛ Корона</button>
-            <button class="chip" data-val="bolt">⚡ Молния</button>
-            <button class="chip" data-val="skull">☠ Череп</button>
+            <button class="chip" data-val="star">
+              <svg class="svg-ico" width="13" height="13" style="color:#c084fc"><use href="#ico-star12"/></svg>
+              <span>Звезда 12</span>
+            </button>
+            <button class="chip" data-val="crown">
+              <svg class="svg-ico" width="13" height="13" style="color:#facc15"><use href="#ico-crown"/></svg>
+              <span>Корона</span>
+            </button>
+            <button class="chip" data-val="bolt">
+              <svg class="svg-ico" width="13" height="13" style="color:#38bdf8"><use href="#ico-bolt"/></svg>
+              <span>Молния</span>
+            </button>
+            <button class="chip" data-val="skull">
+              <svg class="svg-ico" width="13" height="13" style="color:#e879f9"><use href="#ico-skull"/></svg>
+              <span>Череп</span>
+            </button>
           </div>
         </div>
 
@@ -909,19 +1199,25 @@
   <div class="modal-backdrop" id="peer-modal">
     <div class="modal-card">
       <div class="profile-banner banner-cosmos" id="peer-banner">
-        <button class="close-btn" id="close-peer-modal">×</button>
+        <button class="close-btn" id="close-peer-modal">
+          <svg class="svg-ico" width="18" height="18"><use href="#ico-close"/></svg>
+        </button>
       </div>
       <div class="profile-avatar-section">
         <div class="big-avatar-wrap frame-none" id="peer-avatar-wrap">
           <div class="avatar-img" id="peer-avatar-img"></div>
         </div>
         <div style="padding-bottom:6px;">
-          <div id="peer-name-display" style="font-size:18px; font-weight:800;"></div>
+          <div id="peer-name-display" style="font-size:18px; font-weight:800; display:flex; align-items:center; gap:5px;"></div>
           <div id="peer-id-display" style="font-size:12px; color:var(--text-muted);"></div>
         </div>
       </div>
       <div class="modal-body">
         <div id="peer-bio-display" style="font-size:14px; color:var(--text-main); background:var(--bg-elevated); padding:12px; border-radius:12px; border:1px solid var(--border);"></div>
+        <button class="danger-btn" id="delete-chat-btn">
+          <svg class="svg-ico" width="15" height="15"><use href="#ico-trash"/></svg>
+          <span>Удалить чат</span>
+        </button>
       </div>
     </div>
   </div>
@@ -932,10 +1228,12 @@
       <div class="modal-body">
         <div class="modal-title-row">
           <div class="modal-title">
-            <svg class="star12" width="18" height="18"><use href="#star12-icon"/></svg>
+            <svg class="svg-ico" width="18" height="18"><use href="#ico-star12"/></svg>
             <span>Создать стикер</span>
           </div>
-          <button class="close-btn" id="close-sticker-modal">×</button>
+          <button class="close-btn" id="close-sticker-modal">
+            <svg class="svg-ico" width="18" height="18"><use href="#ico-close"/></svg>
+          </button>
         </div>
 
         <div class="sticker-preview-box">
@@ -943,7 +1241,7 @@
         </div>
 
         <input type="file" id="sticker-file-input" accept="image/*" style="display:none">
-        <button class="chip" id="pick-sticker-img-btn" style="text-align:center; padding:10px; font-weight:600;">Выбрать картинку с телефона</button>
+        <button class="chip" id="pick-sticker-img-btn" style="justify-content:center; padding:10px; font-weight:600;">Выбрать картинку с телефона</button>
 
         <div>
           <label class="field-label">Форма стикера</label>
@@ -980,11 +1278,14 @@
   </div>
 
   <script>
-    // ===== STATE & STORAGE =====
+    // ===== STATE & PERSISTENCE =====
     let peer = null;
     let myId = '';
+    let activeChatId = null;
+    let toastTimer = null;
+    let toastTargetChat = null;
+
     const connections = new Map();
-    const peerProfiles = new Map();
 
     const defaultProfile = {
       name: '',
@@ -998,10 +1299,39 @@
 
     let myProfile = JSON.parse(localStorage.getItem('astra_profile') || 'null') || { ...defaultProfile };
     let myStickers = JSON.parse(localStorage.getItem('astra_stickers') || '[]');
+    let peerProfiles = JSON.parse(localStorage.getItem('astra_peer_profiles') || '{}');
+    let chats = JSON.parse(localStorage.getItem('astra_chats') || '{}');
+
+    function saveChats() {
+      try {
+        localStorage.setItem('astra_chats', JSON.stringify(chats));
+      } catch (e) {
+        // Trim oldest media if storage quota is tight
+        Object.values(chats).forEach(c => {
+          if (c.messages.length > 35) c.messages = c.messages.slice(-35);
+        });
+        try { localStorage.setItem('astra_chats', JSON.stringify(chats)); } catch (_) {}
+      }
+    }
+
+    function savePeerProfiles() {
+      try { localStorage.setItem('astra_peer_profiles', JSON.stringify(peerProfiles)); } catch (_) {}
+    }
+
+    function ensureChat(peerId) {
+      if (!chats[peerId]) {
+        chats[peerId] = { id: peerId, messages: [], unread: 0, lastTs: Date.now() };
+        saveChats();
+      }
+      return chats[peerId];
+    }
 
     // Elements
     const loginScreen = document.getElementById('login-screen');
-    const chatScreen = document.getElementById('chat-screen');
+    const appScreen = document.getElementById('app-screen');
+    const listView = document.getElementById('list-view');
+    const chatView = document.getElementById('chat-view');
+
     const myIdInput = document.getElementById('my-id-input');
     const startBtn = document.getElementById('start-btn');
     const loginError = document.getElementById('login-error');
@@ -1015,26 +1345,39 @@
 
     const friendIdInput = document.getElementById('friend-id-input');
     const connectBtn = document.getElementById('connect-btn');
+    const chatsListDiv = document.getElementById('chats-list');
+
+    const chatPeerAvatarWrap = document.getElementById('chat-peer-avatar-wrap');
+    const chatPeerAvatar = document.getElementById('chat-peer-avatar');
+    const chatPeerDot = document.getElementById('chat-peer-dot');
+    const chatPeerName = document.getElementById('chat-peer-name');
+    const chatPeerStatus = document.getElementById('chat-peer-status');
+
     const messagesDiv = document.getElementById('messages');
     const msgInput = document.getElementById('msg-input');
     const sendBtn = document.getElementById('send-btn');
     const photoBtn = document.getElementById('photo-btn');
     const photoInput = document.getElementById('photo-input');
-
     const stickerToggleBtn = document.getElementById('sticker-toggle-btn');
     const stickerDrawer = document.getElementById('sticker-drawer');
     const stickerGrid = document.getElementById('sticker-grid');
 
-    // Restore last username silently
+    const toastEl = document.getElementById('toast');
+    const toastText = document.getElementById('toast-text');
+
     const savedId = localStorage.getItem('astra_my_id');
     if (savedId) myIdInput.value = savedId;
 
     // ===== HELPERS =====
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
+    }
+
     function getBadgeHTML(badge) {
-      if (badge === 'star') return '<svg class="star12" width="14" height="14" style="color:#c084fc"><use href="#star12-icon"/></svg>';
-      if (badge === 'crown') return '<span style="color:#facc15">♛</span>';
-      if (badge === 'bolt') return '<span style="color:#38bdf8">⚡</span>';
-      if (badge === 'skull') return '<span style="color:#e879f9">☠</span>';
+      if (badge === 'star') return '<svg class="svg-ico" width="14" height="14" style="color:#c084fc"><use href="#ico-star12"/></svg>';
+      if (badge === 'crown') return '<svg class="svg-ico" width="14" height="14" style="color:#facc15"><use href="#ico-crown"/></svg>';
+      if (badge === 'bolt') return '<svg class="svg-ico" width="14" height="14" style="color:#38bdf8"><use href="#ico-bolt"/></svg>';
+      if (badge === 'skull') return '<svg class="svg-ico" width="14" height="14" style="color:#e879f9"><use href="#ico-skull"/></svg>';
       return '';
     }
 
@@ -1052,7 +1395,7 @@
     }
 
     function getPeerProfile(id) {
-      return peerProfiles.get(id) || {
+      return peerProfiles[id] || {
         name: id,
         bio: '',
         avatar: '',
@@ -1063,6 +1406,24 @@
       };
     }
 
+    function isPeerOnline(id) {
+      const c = connections.get(id);
+      return !!(c && c.open);
+    }
+
+    function showToast(text, targetChatId = null) {
+      toastText.textContent = text;
+      toastTargetChat = targetChatId;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+    }
+
+    toastEl.addEventListener('click', () => {
+      toastEl.classList.remove('show');
+      if (toastTargetChat) openChat(toastTargetChat);
+    });
+
     function updateHeaderProfile() {
       const name = myProfile.name || myId;
       headerAvatarWrap.className = 'mini-avatar-wrap ' + (myProfile.frame || 'frame-none');
@@ -1071,85 +1432,192 @@
       headerIdSub.textContent = '@' + myId;
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
-    }
-
-    function addSystemMsg(text) {
-      const div = document.createElement('div');
-      div.className = 'msg-sys';
-      div.textContent = text;
-      messagesDiv.appendChild(div);
-      messagesDiv.scrollTop = messagesDiv.scrollHeight;
-    }
-
-    function addMessageUI(senderId, type, payload, isMe, ts) {
-      const prof = isMe ? myProfile : getPeerProfile(senderId);
-      const displayName = prof.name || senderId;
-
-      const row = document.createElement('div');
-      row.className = 'msg-row ' + (isMe ? 'me' : 'peer');
-
-      if (!isMe) {
-        const avWrap = document.createElement('div');
-        avWrap.className = 'msg-avatar ' + (prof.frame || 'frame-none');
-        const av = document.createElement('div');
-        av.className = 'avatar-img';
-        renderAvatar(av, prof.avatar, displayName);
-        avWrap.appendChild(av);
-        avWrap.addEventListener('click', () => openPeerProfileModal(senderId));
-        row.appendChild(avWrap);
-      }
-
-      const bubble = document.createElement('div');
-      bubble.className = 'msg-bubble' + (type === 'sticker' ? ' sticker-bubble' : '');
-
-      if (!isMe) {
-        const author = document.createElement('div');
-        author.className = 'msg-author';
-        author.innerHTML = `<span class="${prof.nameStyle || 'name-normal'}">${escapeHtml(displayName)}</span> ${getBadgeHTML(prof.badge)}`;
-        author.addEventListener('click', () => openPeerProfileModal(senderId));
-        bubble.appendChild(author);
-      }
-
-      if (type === 'text') {
-        const txt = document.createElement('div');
-        txt.textContent = payload;
-        bubble.appendChild(txt);
-      } else if (type === 'image') {
-        const img = document.createElement('img');
-        img.src = payload;
-        img.className = 'msg-photo';
-        img.addEventListener('click', () => openImgViewer(payload));
-        bubble.appendChild(img);
-      } else if (type === 'sticker') {
-        const img = document.createElement('img');
-        img.src = payload;
-        img.className = 'msg-sticker';
-        bubble.appendChild(img);
-      }
-
-      const timeEl = document.createElement('div');
-      timeEl.className = 'msg-time';
-      timeEl.textContent = formatTime(ts);
-      bubble.appendChild(timeEl);
-
-      row.appendChild(bubble);
-      messagesDiv.appendChild(row);
-      messagesDiv.scrollTop = messagesDiv.scrollHeight;
-    }
-
-    function updateStatus() {
-      const count = connections.size;
-      if (count > 0) {
+    function updateGlobalStatus() {
+      let onlineCount = 0;
+      connections.forEach(c => { if (c.open) onlineCount++; });
+      if (onlineCount > 0) {
         statusPill.className = 'status-pill online';
-        statusText.textContent = `${count} в сети`;
+        statusText.textContent = `${onlineCount} в сети`;
       } else {
         statusPill.className = 'status-pill';
         statusText.textContent = '0 в сети';
       }
     }
 
+    // ===== CHATS LIST RENDERING =====
+    function renderChatsList() {
+      chatsListDiv.innerHTML = '';
+      const list = Object.values(chats).sort((a, b) => (b.lastTs || 0) - (a.lastTs || 0));
+
+      if (list.length === 0) {
+        chatsListDiv.innerHTML = `
+          <div class="empty-chats">
+            <svg class="svg-ico" width="52" height="52" style="color:rgba(139,92,246,0.45)"><use href="#ico-star12"/></svg>
+            <p>Введи ID друга сверху, чтобы создать личный чат</p>
+          </div>`;
+        return;
+      }
+
+      list.forEach(chat => {
+        const prof = getPeerProfile(chat.id);
+        const online = isPeerOnline(chat.id);
+        const lastMsg = chat.messages[chat.messages.length - 1];
+        let preview = 'Нажмите, чтобы написать';
+        if (lastMsg) {
+          const prefix = lastMsg.isMe ? 'Вы: ' : '';
+          if (lastMsg.type === 'text') preview = prefix + lastMsg.payload;
+          else if (lastMsg.type === 'image') preview = prefix + 'Фотография';
+          else if (lastMsg.type === 'sticker') preview = prefix + 'Стикер';
+          else if (lastMsg.type === 'sys') preview = lastMsg.payload;
+        }
+
+        const card = document.createElement('div');
+        card.className = 'chat-card';
+        card.innerHTML = `
+          <div class="chat-card-avatar ${prof.frame || 'frame-none'}">
+            <div class="avatar-img"></div>
+            <div class="online-dot ${online ? 'on' : ''}"></div>
+          </div>
+          <div class="chat-card-mid">
+            <div class="chat-card-top">
+              <div class="chat-card-name">
+                <span class="${prof.nameStyle || 'name-normal'}">${escapeHtml(prof.name || chat.id)}</span>
+                ${getBadgeHTML(prof.badge)}
+              </div>
+              <div class="chat-card-time">${lastMsg ? formatTime(lastMsg.ts) : ''}</div>
+            </div>
+            <div class="chat-card-bottom">
+              <div class="chat-card-preview">${escapeHtml(preview)}</div>
+              ${chat.unread > 0 ? `<div class="unread-badge">${chat.unread}</div>` : ''}
+            </div>
+          </div>
+        `;
+        renderAvatar(card.querySelector('.avatar-img'), prof.avatar, prof.name || chat.id);
+        card.addEventListener('click', () => openChat(chat.id));
+        chatsListDiv.appendChild(card);
+      });
+    }
+
+    // ===== INDIVIDUAL CHAT VIEW =====
+    function updateActiveChatHeader() {
+      if (!activeChatId) return;
+      const prof = getPeerProfile(activeChatId);
+      const online = isPeerOnline(activeChatId);
+      chatPeerAvatarWrap.className = 'mini-avatar-wrap ' + (prof.frame || 'frame-none');
+      renderAvatar(chatPeerAvatar, prof.avatar, prof.name || activeChatId);
+      chatPeerDot.className = 'online-dot' + (online ? ' on' : '');
+      chatPeerName.innerHTML = `<span class="${prof.nameStyle || 'name-normal'}">${escapeHtml(prof.name || activeChatId)}</span> ${getBadgeHTML(prof.badge)}`;
+      chatPeerStatus.textContent = online ? 'В сети (P2P)' : 'Не в сети';
+      chatPeerStatus.className = 'peer-status-sub' + (online ? ' on' : '');
+    }
+
+    function appendMessageElement(m) {
+      if (m.type === 'sys') {
+        const div = document.createElement('div');
+        div.className = 'msg-sys';
+        div.textContent = m.payload;
+        messagesDiv.appendChild(div);
+        return;
+      }
+
+      const row = document.createElement('div');
+      row.className = 'msg-row ' + (m.isMe ? 'me' : 'peer');
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble' + (m.type === 'sticker' ? ' sticker-bubble' : '');
+
+      if (m.type === 'text') {
+        const txt = document.createElement('div');
+        txt.textContent = m.payload;
+        bubble.appendChild(txt);
+      } else if (m.type === 'image') {
+        const img = document.createElement('img');
+        img.src = m.payload;
+        img.className = 'msg-photo';
+        img.addEventListener('click', () => openImgViewer(m.payload));
+        bubble.appendChild(img);
+      } else if (m.type === 'sticker') {
+        const img = document.createElement('img');
+        img.src = m.payload;
+        img.className = 'msg-sticker';
+        bubble.appendChild(img);
+      }
+
+      const timeEl = document.createElement('div');
+      timeEl.className = 'msg-time';
+      timeEl.textContent = formatTime(m.ts);
+      bubble.appendChild(timeEl);
+
+      row.appendChild(bubble);
+      messagesDiv.appendChild(row);
+    }
+
+    function renderActiveChatMessages() {
+      messagesDiv.innerHTML = '';
+      if (!activeChatId || !chats[activeChatId]) return;
+      chats[activeChatId].messages.forEach(appendMessageElement);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function openChat(peerId) {
+      ensureChat(peerId);
+      activeChatId = peerId;
+      chats[peerId].unread = 0;
+      saveChats();
+
+      listView.classList.remove('active');
+      chatView.classList.add('active');
+      stickerDrawer.classList.remove('open');
+
+      updateActiveChatHeader();
+      renderActiveChatMessages();
+      renderChatsList();
+
+      if (!isPeerOnline(peerId)) {
+        connectToPeer(peerId, false);
+      }
+    }
+
+    document.getElementById('back-to-list-btn').addEventListener('click', () => {
+      activeChatId = null;
+      stickerDrawer.classList.remove('open');
+      chatView.classList.remove('active');
+      listView.classList.add('active');
+      renderChatsList();
+    });
+
+    document.getElementById('chat-peer-header').addEventListener('click', () => {
+      if (activeChatId) openPeerProfileModal(activeChatId);
+    });
+
+    document.getElementById('reconnect-peer-btn').addEventListener('click', () => {
+      if (activeChatId) connectToPeer(activeChatId, true);
+    });
+
+    function pushChatMessage(peerId, type, payload, isMe, ts = Date.now()) {
+      const chat = ensureChat(peerId);
+      const msgObj = { type, payload, isMe, ts };
+      chat.messages.push(msgObj);
+      if (chat.messages.length > 80) chat.messages.shift();
+      chat.lastTs = ts;
+
+      if (!isMe && activeChatId !== peerId && type !== 'sys') {
+        chat.unread = (chat.unread || 0) + 1;
+        const prof = getPeerProfile(peerId);
+        const preview = type === 'text' ? payload : (type === 'image' ? 'Фотография' : 'Стикер');
+        showToast(`${prof.name || peerId}: ${preview}`, peerId);
+      }
+
+      saveChats();
+
+      if (activeChatId === peerId) {
+        appendMessageElement(msgObj);
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      }
+      renderChatsList();
+    }
+
+    // ===== P2P NETWORK =====
     function broadcastProfile() {
       const packet = { type: 'profile', profile: { ...myProfile, id: myId } };
       connections.forEach(conn => {
@@ -1157,36 +1625,61 @@
       });
     }
 
-    // ===== P2P CONNECTION =====
     function setupConnection(conn) {
       conn.on('open', () => {
         connections.set(conn.peer, conn);
-        updateStatus();
+        ensureChat(conn.peer);
         conn.send({ type: 'profile', profile: { ...myProfile, id: myId } });
-        addSystemMsg(`Подключился: @${conn.peer}`);
+        updateGlobalStatus();
+        updateActiveChatHeader();
+        renderChatsList();
+        if (activeChatId === conn.peer) {
+          pushChatMessage(conn.peer, 'sys', 'Прямое соединение установлено', false);
+        } else {
+          const prof = getPeerProfile(conn.peer);
+          showToast(`В сети: ${prof.name || conn.peer}`, conn.peer);
+        }
       });
 
       conn.on('data', (data) => {
         if (!data || !data.type) return;
         if (data.type === 'profile' && data.profile) {
-          peerProfiles.set(conn.peer, data.profile);
+          peerProfiles[conn.peer] = data.profile;
+          savePeerProfiles();
+          updateActiveChatHeader();
+          renderChatsList();
           return;
         }
         if (navigator.vibrate) navigator.vibrate(65);
         if (data.type === 'text' || data.type === 'image' || data.type === 'sticker') {
-          addMessageUI(conn.peer, data.type, data.payload, false, data.ts);
+          pushChatMessage(conn.peer, data.type, data.payload, false, data.ts || Date.now());
         }
       });
 
       conn.on('close', () => {
-        connections.delete(conn.peer);
-        updateStatus();
-        addSystemMsg(`Отключился: @${conn.peer}`);
+        if (connections.get(conn.peer) === conn) connections.delete(conn.peer);
+        updateGlobalStatus();
+        updateActiveChatHeader();
+        renderChatsList();
       });
 
-      conn.on('error', (err) => {
-        addSystemMsg(`Ошибка связи (@${conn.peer}): ${err.type || err}`);
+      conn.on('error', () => {
+        updateGlobalStatus();
+        updateActiveChatHeader();
+        renderChatsList();
       });
+    }
+
+    function connectToPeer(targetId, verbose = true) {
+      if (!peer || !targetId || targetId === myId) return;
+      ensureChat(targetId);
+      if (isPeerOnline(targetId)) {
+        if (verbose) showToast('Уже в сети');
+        return;
+      }
+      if (verbose) showToast(`Подключение к @${targetId}...`);
+      const conn = peer.connect(targetId, { reliable: true });
+      setupConnection(conn);
     }
 
     function startPeer() {
@@ -1217,20 +1710,25 @@
       peer.on('open', (id) => {
         myId = id;
         updateHeaderProfile();
+        updateGlobalStatus();
         renderStickerGrid();
+        renderChatsList();
         loginScreen.style.display = 'none';
-        chatScreen.style.display = 'flex';
-        addSystemMsg(`Сеть активна • твой ID: @${myId}`);
+        appScreen.style.display = 'flex';
       });
 
       peer.on('connection', (conn) => setupConnection(conn));
 
       peer.on('error', (err) => {
-        startBtn.disabled = false;
-        if (err.type === 'unavailable-id') {
-          loginError.textContent = 'Этот ID уже занят';
-        } else {
-          loginError.textContent = 'Ошибка: ' + (err.type || err.message);
+        if (loginScreen.style.display !== 'none') {
+          startBtn.disabled = false;
+          if (err.type === 'unavailable-id') {
+            loginError.textContent = 'Этот ID уже занят';
+          } else {
+            loginError.textContent = 'Ошибка: ' + (err.type || err.message);
+          }
+        } else if (err.type === 'peer-unavailable') {
+          showToast('Друг сейчас не в сети');
         }
       });
     }
@@ -1238,36 +1736,34 @@
     startBtn.addEventListener('click', startPeer);
     myIdInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') startPeer(); });
 
-    connectBtn.addEventListener('click', () => {
-      const target = friendIdInput.value.trim().replace(/^@/, '');
+    function handleAddFriend() {
+      const target = friendIdInput.value.trim().replace(/^@/, '').replace(/[^a-zA-Z0-9_-]/g, '');
       if (!target || target === myId) return;
-      if (connections.has(target)) {
-        addSystemMsg(`Уже подключены к @${target}`);
-        return;
-      }
-      addSystemMsg(`Коннект к @${target}...`);
-      const conn = peer.connect(target, { reliable: true });
-      setupConnection(conn);
       friendIdInput.value = '';
-    });
+      openChat(target);
+      connectToPeer(target, true);
+    }
 
-    // ===== SENDING MESSAGES & PHOTOS =====
-    function sendPacket(type, payload) {
-      if (connections.size === 0) {
-        addSystemMsg('Нет подключённых друзей');
+    connectBtn.addEventListener('click', handleAddFriend);
+    friendIdInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') handleAddFriend(); });
+
+    // ===== SENDING MESSAGES & PHOTOS TO ACTIVE FRIEND =====
+    function sendToActivePeer(type, payload) {
+      if (!activeChatId) return;
+      const conn = connections.get(activeChatId);
+      if (!conn || !conn.open) {
+        showToast('Друг не в сети — нажми кнопку обновления сверху');
         return;
       }
       const ts = Date.now();
-      connections.forEach(conn => {
-        if (conn.open) conn.send({ type, payload, ts });
-      });
-      addMessageUI(myId, type, payload, true, ts);
+      conn.send({ type, payload, ts });
+      pushChatMessage(activeChatId, type, payload, true, ts);
     }
 
     function handleSendText() {
       const txt = msgInput.value.trim();
       if (!txt) return;
-      sendPacket('text', txt);
+      sendToActivePeer('text', txt);
       msgInput.value = '';
     }
 
@@ -1289,7 +1785,7 @@
           canvas.height = Math.round(img.height * scale);
           canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           const compressed = canvas.toDataURL('image/jpeg', 0.78);
-          sendPacket('image', compressed);
+          sendToActivePeer('image', compressed);
         };
         img.src = ev.target.result;
       };
@@ -1297,7 +1793,6 @@
       photoInput.value = '';
     });
 
-    // Fullscreen image viewer
     const imgViewer = document.getElementById('img-viewer');
     const imgViewerSrc = document.getElementById('img-viewer-src');
     function openImgViewer(src) {
@@ -1324,7 +1819,7 @@
       editAvatarWrap.className = 'big-avatar-wrap ' + draftProfile.frame;
       renderAvatar(editAvatarImg, draftProfile.avatar, draftProfile.name || myId);
       editNamePreview.innerHTML = `<span class="${draftProfile.nameStyle}">${escapeHtml(draftProfile.name || myId)}</span> ${getBadgeHTML(draftProfile.badge)}`;
-      editIdCopy.textContent = '@' + myId + ' (нажми чтобы скопировать)';
+      editIdCopy.innerHTML = `<svg class="svg-ico" width="13" height="13"><use href="#ico-copy"/></svg><span>@${escapeHtml(myId)}</span>`;
     }
 
     function bindChips(containerId, propName) {
@@ -1369,7 +1864,7 @@
 
     editIdCopy.addEventListener('click', () => {
       navigator.clipboard?.writeText(myId);
-      editIdCopy.textContent = 'Скопировано: @' + myId;
+      showToast('ID скопирован: @' + myId);
     });
 
     editAvatarWrap.addEventListener('click', () => avatarFileInput.click());
@@ -1404,16 +1899,19 @@
       updateHeaderProfile();
       broadcastProfile();
       profileModal.classList.remove('open');
-      addSystemMsg('Профиль обновлён');
+      showToast('Профиль сохранён');
     });
 
     document.getElementById('close-profile-modal').addEventListener('click', () => {
       profileModal.classList.remove('open');
     });
 
-    // ===== PEER PROFILE VIEWER =====
+    // ===== PEER PROFILE MODAL =====
     const peerModal = document.getElementById('peer-modal');
+    let viewingPeerId = null;
+
     function openPeerProfileModal(peerId) {
+      viewingPeerId = peerId;
       const p = getPeerProfile(peerId);
       document.getElementById('peer-banner').className = 'profile-banner ' + (p.banner || 'banner-cosmos');
       document.getElementById('peer-avatar-wrap').className = 'big-avatar-wrap ' + (p.frame || 'frame-none');
@@ -1423,7 +1921,21 @@
       document.getElementById('peer-bio-display').textContent = p.bio || 'Нет описания';
       peerModal.classList.add('open');
     }
+
     document.getElementById('close-peer-modal').addEventListener('click', () => peerModal.classList.remove('open'));
+    document.getElementById('delete-chat-btn').addEventListener('click', () => {
+      if (!viewingPeerId) return;
+      delete chats[viewingPeerId];
+      saveChats();
+      peerModal.classList.remove('open');
+      if (activeChatId === viewingPeerId) {
+        activeChatId = null;
+        chatView.classList.remove('active');
+        listView.classList.add('active');
+      }
+      renderChatsList();
+      showToast('Чат удалён');
+    });
 
     // ===== STICKER DRAWER & STUDIO =====
     stickerToggleBtn.addEventListener('click', () => {
@@ -1433,7 +1945,7 @@
     function renderStickerGrid() {
       stickerGrid.innerHTML = '';
       if (myStickers.length === 0) {
-        stickerGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); font-size:13px; padding:16px 0;">Пока нет стикеров — нажми «+ Создать»</div>';
+        stickerGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:var(--text-muted); font-size:13px; padding:16px 0;">Пока нет стикеров — нажми «Создать»</div>';
         return;
       }
       myStickers.forEach((src, idx) => {
@@ -1445,7 +1957,7 @@
 
         const del = document.createElement('button');
         del.className = 'sticker-del';
-        del.textContent = '×';
+        del.innerHTML = '<svg class="svg-ico" width="12" height="12"><use href="#ico-close"/></svg>';
         del.addEventListener('click', (e) => {
           e.stopPropagation();
           myStickers.splice(idx, 1);
@@ -1455,14 +1967,13 @@
         item.appendChild(del);
 
         item.addEventListener('click', () => {
-          sendPacket('sticker', src);
+          sendToActivePeer('sticker', src);
           stickerDrawer.classList.remove('open');
         });
         stickerGrid.appendChild(item);
       });
     }
 
-    // Sticker Maker Studio
     const stickerModal = document.getElementById('sticker-modal');
     const stickerCanvas = document.getElementById('sticker-canvas');
     const sCtx = stickerCanvas.getContext('2d');
@@ -1516,7 +2027,6 @@
     function drawStickerPreview() {
       sCtx.clearRect(0, 0, 256, 256);
       if (!stickerSourceImg) {
-        // Draw placeholder 12-star outline
         traceStar12Path(sCtx, 128, 128, 100, 68);
         sCtx.strokeStyle = 'rgba(168, 85, 247, 0.5)';
         sCtx.lineWidth = 4;
@@ -1527,7 +2037,6 @@
       sCtx.save();
       traceStickerClip(sCtx, stickerShape);
       sCtx.clip();
-
       const minSide = Math.min(stickerSourceImg.width, stickerSourceImg.height);
       const sx = (stickerSourceImg.width - minSide) / 2;
       const sy = (stickerSourceImg.height - minSide) / 2;
@@ -1609,7 +2118,7 @@
 
     document.getElementById('save-sticker-btn').addEventListener('click', () => {
       if (!stickerSourceImg) {
-        alert('Сначала выбери картинку!');
+        showToast('Сначала выбери картинку');
         return;
       }
       const dataUrl = stickerCanvas.toDataURL('image/webp', 0.85);
