@@ -1,0 +1,11 @@
+{
+  "appId": "com.astra.p2pmessenger",
+  "appName": "ASTRA P2P",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

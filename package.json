@@ -1,0 +1,13 @@
+{
+  "name": "astra-p2p-messenger",
+  "version": "1.0.0",
+  "description": "Black & Purple P2P Messenger with 12-point stars, stickers and profiles",
+  "scripts": {
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}
