@@ -1156,6 +1156,135 @@
       background: #ffffff;
     }
 
+
+    /* ===== V5: IN-APP FILE EXPLORER ===== */
+    .vault-modal-card {
+      width: 100%;
+      max-width: 440px;
+      height: 82dvh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 30px rgba(124, 58, 237, 0.25);
+    }
+    .vault-header {
+      padding: 14px 16px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .vault-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .vault-actions-row {
+      display: flex;
+      gap: 8px;
+    }
+    .vault-pick-btn {
+      flex: 1;
+      background: linear-gradient(135deg, #7c3aed, #a855f7);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .vault-pick-btn:active { opacity: 0.85; }
+    .vault-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .vault-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 28px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .vault-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .vault-item-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .vault-item-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .vault-btn {
+      flex: 1;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      color: var(--text-main);
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .vault-btn.send {
+      background: linear-gradient(135deg, #6d28d9, #9333ea);
+      border-color: transparent;
+      color: #fff;
+    }
+    .vault-btn.del {
+      flex: 0 0 34px;
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: #fda4af;
+    }
+    #code-preview-pre {
+      flex: 1;
+      width: 100%;
+      margin: 0;
+      padding: 14px;
+      background: #09070f;
+      color: #e9d5ff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      display: none;
+    }
+
   </style>
 </head>
 <body>
@@ -1239,6 +1368,13 @@
         <path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
         <circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/>
         <circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="1.9"/>
+      </symbol>
+
+      <symbol id="ico-folder" viewBox="0 0 24 24">
+        <path d="M3 6a2 2 0 0 1 2-2h4.5l2 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="ico-send-sm" viewBox="0 0 24 24">
+        <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
       </symbol>
     </defs>
   </svg>
@@ -1343,7 +1479,7 @@
         <button class="tool-btn" id="photo-btn" title="Фото">
           <svg class="svg-ico" width="21" height="21"><use href="#ico-camera"/></svg>
         </button>
-        <input type="file" id="file-input" style="display:none">
+        <input type="file" id="file-input" multiple style="display:none">
         <button class="tool-btn" id="file-btn" title="Файл / Музыка">
           <svg class="svg-ico" width="20" height="20"><use href="#ico-paperclip"/></svg>
         </button>
@@ -1526,6 +1662,41 @@
 
   <!-- Fullscreen image viewer -->
 
+
+  <!-- ===== MODAL: IN-APP FILE EXPLORER (VAULT) ===== -->
+  <div class="modal-backdrop" id="vault-modal">
+    <div class="vault-modal-card">
+      <div class="vault-header">
+        <div class="vault-top-row">
+          <div class="modal-title">
+            <svg class="svg-ico" width="18" height="18"><use href="#ico-folder"/></svg>
+            <span>Осмотр файлов</span>
+          </div>
+          <button class="close-btn" id="close-vault-modal">
+            <svg class="svg-ico" width="18" height="18"><use href="#ico-close"/></svg>
+          </button>
+        </div>
+
+        <div class="vault-actions-row">
+          <button class="vault-pick-btn" id="vault-import-btn">
+            <svg class="svg-ico" width="16" height="16"><use href="#ico-plus"/></svg>
+            <span>Выбрать с телефона</span>
+          </button>
+        </div>
+
+        <div class="option-chips" id="vault-filter-chips">
+          <button class="chip active" data-val="all">Все</button>
+          <button class="chip" data-val="audio">Музыка</button>
+          <button class="chip" data-val="html">HTML / Код</button>
+          <button class="chip" data-val="image">Фото</button>
+          <button class="chip" data-val="other">Другие</button>
+        </div>
+      </div>
+
+      <div class="vault-list" id="vault-list"></div>
+    </div>
+  </div>
+
   <!-- ===== MODAL: HTML FILE PREVIEW ===== -->
   <div class="modal-backdrop" id="html-preview-modal">
     <div class="html-modal-card">
@@ -1539,6 +1710,7 @@
         </button>
       </div>
       <iframe id="html-preview-frame" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+      <pre id="code-preview-pre"></pre>
     </div>
   </div>
 
@@ -1931,11 +2103,11 @@
         const acts = document.createElement('div');
         acts.className = 'file-actions';
 
-        if (isHtml) {
+        if (isHtml || isTextCodeFile(f.name, f.mime)) {
           const prevBtn = document.createElement('button');
           prevBtn.className = 'file-act-btn';
-          prevBtn.innerHTML = '<svg class="svg-ico" width="14" height="14"><use href="#ico-eye"/></svg><span>Предпросмотр</span>';
-          prevBtn.addEventListener('click', () => openHtmlPreview(f.name, f.dataUrl));
+          prevBtn.innerHTML = '<svg class="svg-ico" width="14" height="14"><use href="#ico-eye"/></svg><span>Осмотр</span>';
+          prevBtn.addEventListener('click', () => isHtml ? openHtmlPreview(f.name, f.dataUrl) : openTextPreview(f.name, f.dataUrl));
           acts.appendChild(prevBtn);
         }
 
@@ -2031,6 +2203,57 @@
     let relayConnected = false;
     const peerLastSeen = new Map();
     let pingInterval = null;
+    const outgoingQueue = [];
+
+    function dispatchChunkedNow(targetId, fileType, fileObj, ts) {
+      const dataUrl = fileObj.dataUrl || '';
+      const CHUNK_SIZE = 110000;
+      if (dataUrl.length <= CHUNK_SIZE) {
+        publishToPeer(targetId, {
+          type: fileType,
+          payload: fileObj,
+          ts,
+          profile: { ...myProfile, id: myId }
+        });
+      } else {
+        const transferId = myId + '_' + ts + '_' + Math.random().toString(16).slice(2, 6);
+        const total = Math.ceil(dataUrl.length / CHUNK_SIZE);
+        showToast(`Отправка (${total} ч.)...`);
+        for (let i = 0; i < total; i++) {
+          const chunk = dataUrl.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+          const pkt = { type: 'file_chunk', transferId, index: i, total, chunk };
+          if (i === 0) {
+            pkt.meta = {
+              fileType,
+              name: fileObj.name,
+              size: fileObj.size,
+              mime: fileObj.mime,
+              ts,
+              profile: { ...myProfile, id: myId }
+            };
+          }
+          setTimeout(() => publishToPeer(targetId, pkt), i * 65);
+        }
+      }
+    }
+
+    function flushOutgoingQueue() {
+      if (!relayConnected || outgoingQueue.length === 0) return;
+      const items = outgoingQueue.splice(0, outgoingQueue.length);
+      items.forEach(item => {
+        if (item.kind === 'packet') {
+          publishToPeer(item.targetId, {
+            type: item.type,
+            payload: item.payload,
+            ts: item.ts,
+            profile: { ...myProfile, id: myId }
+          });
+        } else if (item.kind === 'chunked') {
+          dispatchChunkedNow(item.targetId, item.fileType, item.fileObj, item.ts);
+        }
+      });
+      showToast('Сеть восстановлена — отправлено');
+    }
 
     function normalizeId(raw) {
       return String(raw || '').trim().toLowerCase().replace(/^@/, '').replace(/[^a-z0-9_-]/g, '');
@@ -2118,6 +2341,7 @@
       if (data.type === 'file_chunk') { handleIncomingChunk(fromId, data); return; }
       if (data.type === 'text' || data.type === 'image' || data.type === 'sticker' || data.type === 'file' || data.type === 'audio') {
         if (navigator.vibrate) navigator.vibrate(65);
+        if ((data.type === 'file' || data.type === 'audio') && data.payload) vaultSaveFile({ ...data.payload, ts: data.ts || Date.now() });
         pushChatMessage(fromId, data.type, data.payload, false, data.ts || Date.now());
       }
 
@@ -2166,6 +2390,7 @@
           }
           updateGlobalStatus();
           pingAllFriends();
+          flushOutgoingQueue();
         });
       });
 
@@ -2207,6 +2432,12 @@
     window.addEventListener('online', () => {
       if (mqttClient && !relayConnected) mqttClient.reconnect();
     });
+    window.addEventListener('focus', () => {
+      if (mqttClient) {
+        if (!relayConnected) mqttClient.reconnect();
+        else flushOutgoingQueue();
+      }
+    });
 
     startBtn.addEventListener('click', startPeer);
     myIdInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') startPeer(); });
@@ -2225,11 +2456,14 @@
     // ===== SENDING MESSAGES & PHOTOS TO ACTIVE FRIEND =====
     function sendToActivePeer(type, payload) {
       if (!activeChatId) return;
+      const ts = Date.now();
       if (!relayConnected) {
-        showToast('Нет подключения к сети...');
+        outgoingQueue.push({ kind: 'packet', targetId: activeChatId, type, payload, ts });
+        pushChatMessage(activeChatId, type, payload, true, ts);
+        showToast('Переподключение... отправится само');
+        if (mqttClient) mqttClient.reconnect();
         return;
       }
-      const ts = Date.now();
       publishToPeer(activeChatId, { type, payload, ts, profile: { ...myProfile, id: myId } });
       pushChatMessage(activeChatId, type, payload, true, ts);
     }
@@ -2348,6 +2582,8 @@
         for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
         const htmlText = new TextDecoder('utf-8').decode(bytes);
         htmlPreviewTitle.textContent = name || 'HTML Предпросмотр';
+        document.getElementById('code-preview-pre').style.display = 'none';
+        htmlPreviewFrame.style.display = 'block';
         htmlPreviewFrame.srcdoc = htmlText;
         htmlPreviewModal.classList.add('open');
       } catch (e) {
@@ -2368,48 +2604,41 @@
       return (mime || '').startsWith('audio/') || /\.(mp3|wav|ogg|m4a|flac|aac|opus)$/i.test(name || '');
     }
 
+    function isTextCodeFile(name, mime) {
+      return (mime || '').startsWith('text/') || /\.(txt|js|css|json|py|md|xml|yml|yaml|ini|cfg|log|csv)$/i.test(name || '');
+    }
+
+    function openTextPreview(name, dataUrl) {
+      if (!dataUrl) { showToast('Файл недоступен'); return; }
+      try {
+        const base64 = dataUrl.split(',')[1] || '';
+        const binStr = atob(base64);
+        const bytes = new Uint8Array(binStr.length);
+        for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
+        const text = new TextDecoder('utf-8').decode(bytes);
+        htmlPreviewTitle.textContent = name || 'Просмотр файла';
+        htmlPreviewFrame.style.display = 'none';
+        htmlPreviewFrame.srcdoc = '';
+        const pre = document.getElementById('code-preview-pre');
+        pre.textContent = text;
+        pre.style.display = 'block';
+        htmlPreviewModal.classList.add('open');
+      } catch (e) {
+        showToast('Не удалось прочитать файл');
+      }
+    }
+
     function sendChunkedMedia(targetId, fileType, fileObj) {
+      const ts = Date.now();
+      vaultSaveFile({ ...fileObj, ts });
       if (!relayConnected) {
-        showToast('Нет подключения к сети...');
+        outgoingQueue.push({ kind: 'chunked', targetId, fileType, fileObj, ts });
+        pushChatMessage(targetId, fileType, fileObj, true, ts);
+        showToast('Переподключение... файл отправится сам');
+        if (mqttClient) mqttClient.reconnect();
         return;
       }
-      const ts = Date.now();
-      const dataUrl = fileObj.dataUrl || '';
-      const CHUNK_SIZE = 110000;
-
-      if (dataUrl.length <= CHUNK_SIZE) {
-        publishToPeer(targetId, {
-          type: fileType,
-          payload: fileObj,
-          ts,
-          profile: { ...myProfile, id: myId }
-        });
-      } else {
-        const transferId = myId + '_' + ts + '_' + Math.random().toString(16).slice(2, 6);
-        const total = Math.ceil(dataUrl.length / CHUNK_SIZE);
-        showToast(`Отправка (${total} ч.)...`);
-        for (let i = 0; i < total; i++) {
-          const chunk = dataUrl.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
-          const pkt = {
-            type: 'file_chunk',
-            transferId,
-            index: i,
-            total,
-            chunk
-          };
-          if (i === 0) {
-            pkt.meta = {
-              fileType,
-              name: fileObj.name,
-              size: fileObj.size,
-              mime: fileObj.mime,
-              ts,
-              profile: { ...myProfile, id: myId }
-            };
-          }
-          setTimeout(() => publishToPeer(targetId, pkt), i * 65);
-        }
-      }
+      dispatchChunkedNow(targetId, fileType, fileObj, ts);
       pushChatMessage(targetId, fileType, fileObj, true, ts);
     }
 
@@ -2439,38 +2668,196 @@
           savePeerProfiles();
         }
         if (navigator.vibrate) navigator.vibrate(65);
-        pushChatMessage(fromId, m.fileType, {
-          name: m.name,
-          size: m.size,
-          mime: m.mime,
-          dataUrl: fullDataUrl
-        }, false, m.ts || Date.now());
+        const fileObj = { name: m.name, size: m.size, mime: m.mime, dataUrl: fullDataUrl };
+        vaultSaveFile({ ...fileObj, ts: m.ts || Date.now() });
+        pushChatMessage(fromId, m.fileType, fileObj, false, m.ts || Date.now());
       }
+    }
+
+    // ===== INDEXEDDB IN-APP FILE VAULT =====
+    let vaultDb = null;
+    let vaultFilter = 'all';
+    const vaultModal = document.getElementById('vault-modal');
+    const vaultListEl = document.getElementById('vault-list');
+
+    function initVaultDb() {
+      return new Promise((resolve) => {
+        if (vaultDb) return resolve(vaultDb);
+        const req = indexedDB.open('astra_file_vault', 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('files')) {
+            db.createObjectStore('files', { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = (e) => { vaultDb = e.target.result; resolve(vaultDb); };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function vaultSaveFile(fileObj) {
+      const db = await initVaultDb();
+      if (!db || !fileObj || !fileObj.dataUrl) return;
+      const id = (fileObj.name || 'file') + '_' + (fileObj.size || 0);
+      const tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').put({
+        id,
+        name: fileObj.name || 'file',
+        size: fileObj.size || 0,
+        mime: fileObj.mime || '',
+        dataUrl: fileObj.dataUrl,
+        ts: fileObj.ts || Date.now()
+      });
+    }
+
+    async function vaultGetAll() {
+      const db = await initVaultDb();
+      if (!db) return [];
+      return new Promise((resolve) => {
+        const tx = db.transaction('files', 'readonly');
+        const req = tx.objectStore('files').getAll();
+        req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.ts || 0) - (a.ts || 0)));
+        req.onerror = () => resolve([]);
+      });
+    }
+
+    async function vaultDelete(id) {
+      const db = await initVaultDb();
+      if (!db) return;
+      const tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').delete(id);
+      tx.oncomplete = () => renderVaultList();
+    }
+
+    function getVaultCategory(f) {
+      if (isAudioFile(f.name, f.mime)) return 'audio';
+      if (isHtmlFile(f.name, f.mime) || isTextCodeFile(f.name, f.mime)) return 'html';
+      if ((f.mime || '').startsWith('image/') || /\.(png|jpe?g|webp|gif)$/i.test(f.name || '')) return 'image';
+      return 'other';
+    }
+
+    async function renderVaultList() {
+      const all = await vaultGetAll();
+      const filtered = vaultFilter === 'all' ? all : all.filter(f => getVaultCategory(f) === vaultFilter);
+      vaultListEl.innerHTML = '';
+
+      if (filtered.length === 0) {
+        vaultListEl.innerHTML = `
+          <div class="vault-empty">
+            <svg class="svg-ico" width="46" height="46" style="color:rgba(139,92,246,0.45)"><use href="#ico-folder"/></svg>
+            <div>Здесь пока пусто.<br>Нажми «Выбрать с телефона» — файлы сохранятся внутри приложения, и их можно будет отправлять и осматривать без вылета сети.</div>
+          </div>`;
+        return;
+      }
+
+      filtered.forEach(f => {
+        const cat = getVaultCategory(f);
+        const ico = cat === 'audio' ? 'ico-music' : (cat === 'html' ? 'ico-code' : (cat === 'image' ? 'ico-camera' : 'ico-file'));
+        const item = document.createElement('div');
+        item.className = 'vault-item';
+        item.innerHTML = `
+          <div class="vault-item-top">
+            <div class="file-icon-box">
+              <svg class="svg-ico" width="20" height="20"><use href="#${ico}"/></svg>
+            </div>
+            <div class="file-meta">
+              <div class="file-name">${escapeHtml(f.name)}</div>
+              <div class="file-size">${formatBytes(f.size)}</div>
+            </div>
+          </div>
+          <div class="vault-item-btns"></div>
+        `;
+        const btns = item.querySelector('.vault-item-btns');
+
+        if (isHtmlFile(f.name, f.mime) || isTextCodeFile(f.name, f.mime) || cat === 'image') {
+          const prevBtn = document.createElement('button');
+          prevBtn.className = 'vault-btn';
+          prevBtn.innerHTML = '<svg class="svg-ico" width="14" height="14"><use href="#ico-eye"/></svg><span>Осмотр</span>';
+          prevBtn.addEventListener('click', () => {
+            if (cat === 'image') openImgViewer(f.dataUrl);
+            else if (isHtmlFile(f.name, f.mime)) openHtmlPreview(f.name, f.dataUrl);
+            else openTextPreview(f.name, f.dataUrl);
+          });
+          btns.appendChild(prevBtn);
+        }
+
+        const sendVaultBtn = document.createElement('button');
+        sendVaultBtn.className = 'vault-btn send';
+        sendVaultBtn.innerHTML = '<svg class="svg-ico" width="14" height="14"><use href="#ico-send-sm"/></svg><span>Отправить</span>';
+        sendVaultBtn.addEventListener('click', () => {
+          if (!activeChatId) { showToast('Сначала открой чат'); return; }
+          vaultModal.classList.remove('open');
+          if (cat === 'image') {
+            sendToActivePeer('image', f.dataUrl);
+          } else {
+            const ft = cat === 'audio' ? 'audio' : 'file';
+            sendChunkedMedia(activeChatId, ft, { name: f.name, size: f.size, mime: f.mime, dataUrl: f.dataUrl });
+          }
+        });
+        btns.appendChild(sendVaultBtn);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'vault-btn del';
+        delBtn.title = 'Удалить из хранилища';
+        delBtn.innerHTML = '<svg class="svg-ico" width="14" height="14"><use href="#ico-trash"/></svg>';
+        delBtn.addEventListener('click', () => vaultDelete(f.id));
+        btns.appendChild(delBtn);
+
+        vaultListEl.appendChild(item);
+      });
     }
 
     const fileBtn = document.getElementById('file-btn');
     const fileInput = document.getElementById('file-input');
-    fileBtn.addEventListener('click', () => fileInput.click());
+
+    // Paperclip now opens the built-in File Explorer modal
+    fileBtn.addEventListener('click', () => {
+      renderVaultList();
+      vaultModal.classList.add('open');
+    });
+
+    document.getElementById('close-vault-modal').addEventListener('click', () => {
+      vaultModal.classList.remove('open');
+    });
+
+    document.getElementById('vault-import-btn').addEventListener('click', () => {
+      fileInput.click();
+    });
+
+    document.getElementById('vault-filter-chips').querySelectorAll('.chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        vaultFilter = btn.dataset.val;
+        document.getElementById('vault-filter-chips').querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderVaultList();
+      });
+    });
+
     fileInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file || !activeChatId) return;
-      if (file.size > 12 * 1024 * 1024) {
-        showToast('Файл слишком большой (макс. 12 МБ)');
-        fileInput.value = '';
-        return;
-      }
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const dataUrl = ev.target.result;
-        const fileType = isAudioFile(file.name, file.type) ? 'audio' : 'file';
-        sendChunkedMedia(activeChatId, fileType, {
-          name: file.name,
-          size: file.size,
-          mime: file.type || '',
-          dataUrl
-        });
-      };
-      reader.readAsDataURL(file);
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        if (file.size > 12 * 1024 * 1024) {
+          showToast('Слишком большой (>12 МБ): ' + file.name);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          const dataUrl = ev.target.result;
+          const fileObj = { name: file.name, size: file.size, mime: file.type || '', dataUrl, ts: Date.now() };
+          await vaultSaveFile(fileObj);
+          renderVaultList();
+          // If only 1 file picked while in a chat, send it automatically (queued safely if reconnecting!)
+          if (files.length === 1 && activeChatId) {
+            vaultModal.classList.remove('open');
+            const fileType = isAudioFile(file.name, file.type) ? 'audio' : 'file';
+            sendChunkedMedia(activeChatId, fileType, fileObj);
+          } else {
+            showToast('Добавлено в «Осмотр файлов»');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
       fileInput.value = '';
     });
 
